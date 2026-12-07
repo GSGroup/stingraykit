@@ -102,7 +102,7 @@ namespace stingray
 	namespace Detail
 	{
 		template < typename T >
-		class Identity : public function_info<T, UnspecifiedParamTypes>
+		class Identity : public function_info<typename Decay<T>::ValueT, UnspecifiedParamTypes>
 		{
 		public:
 			typedef typename Decay<T>::ValueT Type;
