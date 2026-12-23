@@ -191,7 +191,7 @@ namespace stingray
 
 		struct ImplData
 		{
-			const shared_ptr<Mutex>						Guard;
+			const shared_ptr<const Mutex>				Guard;
 			MapTypePtr									Items;
 			mutable HolderWeakPtr						ItemsHolder;
 
@@ -200,8 +200,8 @@ namespace stingray
 			signal<OnChangedSignature, EMP>				OnChanged;
 
 		public:
-			ImplData()
-				:	Guard(make_shared_ptr<Mutex>()),
+			ImplData(const shared_ptr<const Mutex>& mutex)
+				:	Guard(STINGRAYKIT_REQUIRE_NOT_NULL(mutex)),
 					Items(make_shared_ptr<MapType>()),
 					HasTransaction(false),
 					OnChanged(EMP(Guard), Bind(&ImplData::OnChangedPopulator, this, _1))
@@ -525,7 +525,11 @@ namespace stingray
 
 	public:
 		TransactionalDictionary()
-			:	_impl(make_shared_ptr<ImplData>())
+			:	TransactionalDictionary(make_shared_ptr<Mutex>())
+		{ }
+
+		explicit TransactionalDictionary(const shared_ptr<const Mutex>& mutex)
+			:	_impl(make_shared_ptr<ImplData>(mutex))
 		{ }
 
 		shared_ptr<IEnumerator<PairType>> GetEnumerator() const override
