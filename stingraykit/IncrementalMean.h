@@ -21,37 +21,42 @@ namespace stingray
 	private:
 		T		_mean;
 		T		_remainder;
-		T		_count;
+		T		_weight;
 
 	public:
-		IncrementalMean() : _mean(0), _remainder(0), _count(0) { }
+		IncrementalMean() : _mean(0), _remainder(0), _weight(0) { }
 
-		void Add(T value)
+		void Add(T value, T weight = 1)
 		{
-			STINGRAYKIT_CHECK(_count < std::numeric_limits<T>::max(), "Too many values");
+			STINGRAYKIT_CHECK(weight >= 0, ArgumentException("weight", weight));
 
-			++_count;
+			if (weight == 0)
+				return;
 
-			const T delta = value - _mean + _remainder;
-			_mean = _mean + delta / _count;
-			_remainder = delta % _count;
+			STINGRAYKIT_CHECK(_weight <= std::numeric_limits<T>::max() - weight, IntegerOverflowException(_weight, weight));
+
+			_weight += weight;
+
+			const T delta = (value - _mean) * weight + _remainder;
+			_mean += delta / _weight;
+			_remainder = delta % _weight;
 
 			if (_remainder < 0)
 			{
 				--_mean;
-				_remainder += _count;
+				_remainder += _weight;
 			}
 		}
 
 		T Mean() const { return _mean; }
 		T Remainder() const { return _remainder; }
-		T Count() const { return _count; }
+		T Weight() const { return _weight; }
 
 		void Reset()
 		{
 			_mean = 0;
 			_remainder = 0;
-			_count = 0;
+			_weight = 0;
 		}
 	};
 
